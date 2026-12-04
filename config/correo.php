@@ -2,14 +2,31 @@
 
 function configuracion_correo_recuperacion()
 {
+    // Valores locales (config/correo.local.php, fuera de git) tienen prioridad sobre las variables de entorno.
+    $local = [];
+    $archivoLocal = __DIR__ . '/correo.local.php';
+    if (is_file($archivoLocal)) {
+        $cargado = require $archivoLocal;
+        if (is_array($cargado)) {
+            $local = $cargado;
+        }
+    }
+    $valor = function ($clave, $variableEntorno) use ($local) {
+        if (isset($local[$clave]) && trim((string) $local[$clave]) !== '') {
+            return (string) $local[$clave];
+        }
+        return (string) getenv($variableEntorno);
+    };
+
     $configuracion = [
-        'host' => trim((string) getenv('VIVERO_SMTP_HOST')),
-        'port' => trim((string) getenv('VIVERO_SMTP_PORT')),
-        'username' => trim((string) getenv('VIVERO_SMTP_USER')),
-        'password' => (string) getenv('VIVERO_SMTP_PASSWORD'),
-        'encryption' => strtolower(trim((string) getenv('VIVERO_SMTP_ENCRYPTION'))),
-        'from' => trim((string) getenv('VIVERO_MAIL_FROM')),
-        'from_name' => trim((string) getenv('VIVERO_MAIL_FROM_NAME')) ?: 'Vivero Bugambilias',
+        'host' => trim($valor('host', 'VIVERO_SMTP_HOST')),
+        'port' => trim($valor('port', 'VIVERO_SMTP_PORT')),
+        'username' => trim($valor('username', 'VIVERO_SMTP_USER')),
+        // Las contraseñas de aplicación de Gmail se muestran con espacios; se eliminan.
+        'password' => str_replace(' ', '', $valor('password', 'VIVERO_SMTP_PASSWORD')),
+        'encryption' => strtolower(trim($valor('encryption', 'VIVERO_SMTP_ENCRYPTION'))),
+        'from' => trim($valor('from', 'VIVERO_MAIL_FROM')),
+        'from_name' => trim($valor('from_name', 'VIVERO_MAIL_FROM_NAME')) ?: 'Vivero Bugambilias',
     ];
 
     foreach ($configuracion as $valor) {
