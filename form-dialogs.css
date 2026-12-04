@@ -1,0 +1,331 @@
+.vivero-dialog {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: min(620px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+    margin: auto;
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid #e3ebe3;
+    border-radius: 20px;
+    background: #fff;
+    color: #293d30;
+    box-shadow: 0 28px 80px rgba(12, 31, 18, 0.3);
+}
+
+.vivero-dialog::backdrop {
+    background: rgba(15, 34, 22, 0.58);
+    backdrop-filter: blur(3px);
+}
+
+.vivero-dialog[open] {
+    animation: vivero-dialog-appear 0.2s ease-out both;
+}
+
+.vivero-dialog__content {
+    padding: clamp(20px, 4vw, 30px);
+}
+
+.vivero-dialog__header,
+.vivero-dialog .plant-dialog-heading,
+.vivero-dialog .supply-dialog-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 21px;
+}
+
+.vivero-dialog__eyebrow {
+    display: block;
+    margin-bottom: 5px;
+    color: #43835a;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.vivero-dialog__title,
+.vivero-dialog .plant-dialog-heading h2,
+.vivero-dialog .supply-dialog-heading h2 {
+    margin: 0;
+    color: #203d2b;
+    font-size: clamp(1.15rem, 3vw, 1.4rem);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+}
+
+.vivero-dialog__close,
+.vivero-dialog .dialog-close-button,
+.vivero-dialog .supply-close-button {
+    display: grid;
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #f0f5f0;
+    color: #526657;
+    cursor: pointer;
+    font-size: 1.25rem;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.vivero-dialog__close:hover,
+.vivero-dialog .dialog-close-button:hover,
+.vivero-dialog .supply-close-button:hover {
+    background: #e4efe5;
+    color: #245c38;
+}
+
+.vivero-dialog .form-grid,
+.vivero-dialog .plant-form-grid,
+.vivero-dialog .supply-form-grid {
+    gap: 14px 18px;
+}
+
+.vivero-dialog .input-group label,
+.vivero-dialog .plant-field,
+.vivero-dialog .supply-field,
+.vivero-dialog .production-form label {
+    color: #405748;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.vivero-dialog .input-wrapper input,
+.vivero-dialog .input-wrapper select,
+.vivero-dialog .input-wrapper textarea {
+    min-height: 43px;
+    border: 1px solid #dce5dc;
+    border-radius: 9px;
+    background: #fff;
+}
+
+.vivero-dialog form.approval-role-form {
+    display: grid;
+    gap: 12px;
+}
+
+.vivero-dialog .approval-role-form > label {
+    color: #405748;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.vivero-dialog .approval-role-form select {
+    width: 100%;
+    max-width: none;
+    min-height: 43px;
+    padding: 8px 11px;
+    border: 1px solid #dce5dc;
+    border-radius: 9px;
+    background: #fff;
+    color: #293d30;
+    font: inherit;
+}
+
+.vivero-dialog .module-permissions {
+    min-width: 0;
+    margin: 8px 0 2px;
+    padding: 10px 14px 14px;
+    border: 1px solid #d8e6d9;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #f8fbf8, #f0f7f1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.vivero-dialog .module-permissions legend {
+    max-width: 100%;
+    padding: 0 9px;
+    color: #244b34;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.vivero-dialog .module-permissions p {
+    margin: 2px 0 13px;
+    padding: 10px 12px;
+    border-left: 3px solid #78a982;
+    border-radius: 0 9px 9px 0;
+    background: rgba(255, 255, 255, 0.78);
+    color: #637368;
+    font-size: 0.76rem;
+    line-height: 1.5;
+}
+
+.vivero-dialog .module-permission-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.vivero-dialog .module-permission-options label {
+    display: flex;
+    min-width: 0;
+    min-height: 48px;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #e1e9e1;
+    border-radius: 11px;
+    background: #fff;
+    color: #405748;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.35;
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.vivero-dialog .module-permission-options label:hover {
+    transform: translateY(-1px);
+    border-color: #9fc2a4;
+    box-shadow: 0 5px 13px rgba(37, 76, 51, 0.07);
+}
+
+.vivero-dialog .module-permission-options label:has(input:checked) {
+    border-color: #8db996;
+    background: #edf6ee;
+    color: #285d39;
+}
+
+.vivero-dialog .module-permission-options input {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    margin: 0;
+    accent-color: #347b47;
+    cursor: pointer;
+}
+
+.vivero-dialog .module-permissions small {
+    display: block;
+    margin: 11px 1px 0;
+    color: #728176;
+    font-size: 0.73rem;
+    line-height: 1.45;
+}
+
+.vivero-dialog .modal-buttons,
+.vivero-dialog .plant-dialog-actions,
+.vivero-dialog .supply-dialog-actions,
+.vivero-dialog .production-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.vivero-dialog .modal-buttons > *,
+.vivero-dialog .plant-dialog-actions > *,
+.vivero-dialog .supply-dialog-actions > *,
+.vivero-dialog .production-form-actions > * {
+    min-width: 140px;
+    min-height: 44px;
+    flex: 0 1 180px;
+    border-radius: 10px;
+}
+
+.vivero-dialog .btn-primary,
+.vivero-dialog .plants-primary-button,
+.vivero-dialog .supplies-primary-button,
+.vivero-dialog .production-primary-button,
+.vivero-dialog .btn-approve {
+    background: linear-gradient(135deg, #3f8555, #286b41);
+    color: #fff;
+}
+
+.vivero-dialog .btn-secondary,
+.vivero-dialog .plants-secondary-button,
+.vivero-dialog .supplies-secondary-button,
+.vivero-dialog .production-secondary-button {
+    border: 1px solid #dce8dd;
+    background: #f2f7f2;
+    color: #326747;
+}
+
+.vivero-dialog :focus-visible {
+    outline: 3px solid rgba(63, 133, 85, 0.35);
+    outline-offset: 2px;
+}
+
+.production-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0 0 18px;
+}
+
+.production-dialog-description {
+    margin: 7px 0 0;
+    color: #64776a;
+    font-size: 0.82rem;
+    font-weight: 400;
+}
+
+.production-form-dialog {
+    width: min(680px, calc(100vw - 32px));
+}
+
+.production-form-dialog .production-form {
+    gap: 14px;
+}
+
+@keyframes vivero-dialog-appear {
+    from {
+        opacity: 0;
+        transform: translateY(7px) scale(0.99);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 560px) {
+    .production-actions > button {
+        width: 100%;
+    }
+
+    .vivero-dialog .form-grid,
+    .vivero-dialog .plant-form-grid,
+    .vivero-dialog .supply-form-grid,
+    .vivero-dialog .production-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .vivero-dialog .module-permissions {
+        grid-column: 1 / -1;
+    }
+
+    .vivero-dialog .module-permission-options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .vivero-dialog .modal-buttons > *,
+    .vivero-dialog .plant-dialog-actions > *,
+    .vivero-dialog .supply-dialog-actions > *,
+    .vivero-dialog .production-form-actions > * {
+        min-width: 0;
+        flex: 1 1 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vivero-dialog[open] {
+        animation: none;
+    }
+}

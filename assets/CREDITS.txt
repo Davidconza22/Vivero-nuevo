@@ -1,0 +1,14 @@
+Login background photo:
+
+"Pink bougainvillea in a nursery in Assam" by Chiring chandan
+Source: https://commons.wikimedia.org/wiki/File:Pink_bougainvillea_in_Assam.jpg
+License: Creative Commons Attribution-ShareAlike 4.0 International
+License URL: https://creativecommons.org/licenses/by-sa/4.0/
+
+Ecuador location catalogue in assets/data/ecuador_ubicaciones.json:
+Source: www-ec/ecuador-dpa, https://github.com/www-ec/ecuador-dpa
+Underlying data: CONALI / Ministry of Government of Ecuador
+Data license: Creative Commons Attribution 4.0 International (CC BY 4.0)
+License URL: https://creativecommons.org/licenses/by/4.0/
+Attribution: Ecuador DPA 2026, adapted for this application's location selectors.
+City entries identify the cantonal seats; canton and parish names follow the DPA hierarchy.

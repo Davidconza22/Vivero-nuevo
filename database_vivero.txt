@@ -1,0 +1,231 @@
+-- Sistema de gestion Vivero Bugambilias
+-- Version inicial de la base de datos: v1
+-- Importa este archivo desde phpMyAdmin o ejecutalo en MySQL.
+-- Para habilitar los módulos, crea primero el usuario administrador e importa las migraciones
+-- migracion_aprobacion_usuarios.sql, migracion_catalogo_plantas.sql, migracion_insumos.sql
+-- migracion_perfil_usuario.sql y migracion_nombres_apellidos_clientes.sql despues de este archivo.
+-- Para compras y proveedores, importa migracion_proveedores_compras.sql despues de
+-- migracion_catalogo_plantas.sql, migracion_insumos.sql, migracion_produccion.sql y
+-- migracion_usuario_modulos.sql.
+-- En bases ya existentes, ejecuta migracion_nombres_apellidos_clientes.sql antes de usar el sistema.
+-- Para permisos personalizados por usuario, importa migracion_usuario_modulos.sql
+-- despues de migracion_usuarios_roles.sql.
+
+CREATE DATABASE IF NOT EXISTS vivero_bugambilias
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+USE vivero_bugambilias;
+
+CREATE TABLE IF NOT EXISTS roles (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(40) NOT NULL UNIQUE,
+    descripcion VARCHAR(150) NULL
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO roles (nombre, descripcion) VALUES
+    ('Administrador', 'Acceso completo al sistema'),
+    ('Empleado', 'Acceso operativo al sistema');
+
+CREATE TABLE IF NOT EXISTS usuarios (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(120) NOT NULL,
+    apellido VARCHAR(120) NOT NULL DEFAULT '',
+    cedula VARCHAR(10) NULL UNIQUE,
+    telefono VARCHAR(30) NULL,
+    direccion VARCHAR(255) NULL,
+    correo VARCHAR(190) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    rol_id INT UNSIGNED NULL,
+    estado ENUM('activo', 'inactivo') NOT NULL DEFAULT 'activo',
+    estado_aprobacion ENUM('pendiente', 'aprobado', 'rechazado') NOT NULL DEFAULT 'aprobado',
+    foto_perfil_url VARCHAR(500) NULL,
+    creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_usuarios_rol FOREIGN KEY (rol_id) REFERENCES roles(id)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS notificaciones (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT UNSIGNED NOT NULL,
+    tipo VARCHAR(40) NOT NULL,
+    mensaje VARCHAR(180) NOT NULL,
+    leida TINYINT(1) NOT NULL DEFAULT 0,
+    creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    resuelta_en TIMESTAMP NULL DEFAULT NULL,
+    UNIQUE KEY uq_notificaciones_usuario_tipo (usuario_id, tipo),
+    KEY idx_notificaciones_tipo_leida (tipo, leida),
+    CONSTRAINT fk_notificaciones_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+        ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS clientes (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(120) NOT NULL,
+    apellido VARCHAR(120) NOT NULL DEFAULT '',
+    cedula VARCHAR(10) NULL,
+    telefono VARCHAR(30) NULL,
+    correo VARCHAR(190) NULL UNIQUE,
+    direccion VARCHAR(255) NULL,
+    estado ENUM('activo', 'inactivo') NOT NULL DEFAULT 'activo',
+    creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_clientes_cedula (cedula)
+) ENGINE=InnoDB;
+
+-- Estructura heredada; migracion_proveedores_compras.sql la respalda como
+-- proveedores_legacy y crea la tabla final con provincia, ciudad, canton y parroquia.
+CREATE TABLE IF NOT EXISTS proveedores (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(120) NOT NULL,
+    contacto VARCHAR(120) NULL,
+    telefono VARCHAR(30) NULL,
+    correo VARCHAR(190) NULL,
+    direccion VARCHAR(255) NULL,
+    estado ENUM('activo', 'inactivo') NOT NULL DEFAULT 'activo',
+    creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_proveedores_nombre (nombre)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS categorias (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(80) NOT NULL,
+    tipo ENUM('planta', 'insumo') NOT NULL,
+    descripcion VARCHAR(255) NULL,
+    UNIQUE KEY uq_categorias_nombre_tipo (nombre, tipo)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS productos (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    categoria_id INT UNSIGNED NULL,
+    codigo VARCHAR(50) NULL UNIQUE,
+    nombre VARCHAR(120) NOT NULL,
+    tipo ENUM('planta', 'insumo') NOT NULL,
+    unidad VARCHAR(30) NOT NULL DEFAULT 'unidad',
+    precio_venta DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    costo_referencia DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    stock_minimo DECIMAL(12,3) NOT NULL DEFAULT 0.000,
+    estado ENUM('activo', 'inactivo') NOT NULL DEFAULT 'activo',
+    creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_productos_categoria FOREIGN KEY (categoria_id) REFERENCES categorias(id)
+        ON UPDATE CASCADE ON DELETE SET NULL,
+    INDEX idx_productos_nombre (nombre),
+    INDEX idx_productos_tipo_estado (tipo, estado)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS compras (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    proveedor_id INT UNSIGNED NULL,
+    usuario_id INT UNSIGNED NOT NULL,
+    fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    estado ENUM('registrada', 'anulada') NOT NULL DEFAULT 'registrada',
+    total DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    nota VARCHAR(255) NULL,
+    creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_compras_proveedor FOREIGN KEY (proveedor_id) REFERENCES proveedores(id)
+        ON UPDATE CASCADE ON DELETE SET NULL,
+    CONSTRAINT fk_compras_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    INDEX idx_compras_fecha (fecha)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS detalle_compras (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    compra_id INT UNSIGNED NOT NULL,
+    producto_id INT UNSIGNED NOT NULL,
+    cantidad DECIMAL(12,3) NOT NULL,
+    costo_unitario DECIMAL(12,2) NOT NULL,
+    subtotal DECIMAL(12,2) NOT NULL,
+    CONSTRAINT fk_detalle_compras_compra FOREIGN KEY (compra_id) REFERENCES compras(id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_detalle_compras_producto FOREIGN KEY (producto_id) REFERENCES productos(id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    INDEX idx_detalle_compras_producto (producto_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS lotes_produccion (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    codigo VARCHAR(50) NOT NULL UNIQUE,
+    planta_id INT UNSIGNED NOT NULL,
+    usuario_id INT UNSIGNED NOT NULL,
+    fecha_inicio DATE NOT NULL,
+    fecha_estimada DATE NULL,
+    fecha_fin DATE NULL,
+    cantidad_inicial DECIMAL(12,3) NOT NULL,
+    cantidad_producida DECIMAL(12,3) NULL,
+    estado ENUM('planificado', 'en_proceso', 'completado', 'anulado') NOT NULL DEFAULT 'planificado',
+    notas TEXT NULL,
+    creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_lotes_planta FOREIGN KEY (planta_id) REFERENCES productos(id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_lotes_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    INDEX idx_lotes_estado_fecha (estado, fecha_inicio)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS consumos_produccion (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    lote_id INT UNSIGNED NOT NULL,
+    insumo_id INT UNSIGNED NOT NULL,
+    cantidad DECIMAL(12,3) NOT NULL,
+    costo_unitario DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    CONSTRAINT fk_consumos_lote FOREIGN KEY (lote_id) REFERENCES lotes_produccion(id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_consumos_insumo FOREIGN KEY (insumo_id) REFERENCES productos(id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    INDEX idx_consumos_insumo (insumo_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS ventas (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    numero VARCHAR(50) NOT NULL UNIQUE,
+    cliente_id INT UNSIGNED NULL,
+    usuario_id INT UNSIGNED NOT NULL,
+    fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    estado ENUM('completada', 'anulada') NOT NULL DEFAULT 'completada',
+    total DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    nota VARCHAR(255) NULL,
+    CONSTRAINT fk_ventas_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id)
+        ON UPDATE CASCADE ON DELETE SET NULL,
+    CONSTRAINT fk_ventas_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    INDEX idx_ventas_fecha (fecha)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS detalle_ventas (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    venta_id INT UNSIGNED NOT NULL,
+    producto_id INT UNSIGNED NOT NULL,
+    cantidad DECIMAL(12,3) NOT NULL,
+    precio_unitario DECIMAL(12,2) NOT NULL,
+    subtotal DECIMAL(12,2) NOT NULL,
+    CONSTRAINT fk_detalle_ventas_venta FOREIGN KEY (venta_id) REFERENCES ventas(id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_detalle_ventas_producto FOREIGN KEY (producto_id) REFERENCES productos(id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    INDEX idx_detalle_ventas_producto (producto_id)
+) ENGINE=InnoDB;
+
+-- cantidad es un delta: positiva para entradas, negativa para salidas.
+-- En ajustes se registra la diferencia necesaria para corregir el stock.
+CREATE TABLE IF NOT EXISTS movimientos_inventario (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    producto_id INT UNSIGNED NOT NULL,
+    usuario_id INT UNSIGNED NOT NULL,
+    tipo ENUM('entrada', 'salida', 'ajuste') NOT NULL,
+    cantidad DECIMAL(12,3) NOT NULL,
+    costo_unitario DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    referencia_tipo VARCHAR(30) NULL,
+    referencia_id INT UNSIGNED NULL,
+    nota VARCHAR(255) NULL,
+    creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_movimientos_producto FOREIGN KEY (producto_id) REFERENCES productos(id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_movimientos_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    INDEX idx_movimientos_producto_fecha (producto_id, creado_en),
+    INDEX idx_movimientos_referencia (referencia_tipo, referencia_id)
+) ENGINE=InnoDB;
